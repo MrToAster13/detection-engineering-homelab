@@ -4,6 +4,43 @@ Documentation of a self-hosted **Elastic Stack SOC homelab** and the detection
 work I've done in it — authoring SIEM detection rules, analyzing real attack
 telemetry, and triaging alerts end to end.
 
+<!-- network-map:start -->
+## Network map
+
+Documents a self-hosted Elastic Stack lab. Lab hosts ship logs through Elastic Agent to Elasticsearch, where threshold rules run and raise alerts in Kibana Security. A GitHub Actions workflow checks the repo's Python and rule files.
+
+```mermaid
+flowchart LR
+  subgraph h_lab["Self-hosted Elastic Stack lab"]
+    n_targets["Linux and Windows lab hosts that log failed logins"]
+    n_agent["Elastic Agent, Fleet-managed, on each lab host"]
+    n_es[("Elasticsearch index of security events")]
+    n_rules[/"Threshold detection rules, RDP rule runs every minute"/]
+    n_kibana["Kibana Security alerts"]
+  end
+  subgraph h_github["GitHub Actions runner"]
+    n_ci[/"Tests workflow: Python syntax and rule file checks"/]
+  end
+  n_attackers(["Internet sources of brute-force attempts"])
+  n_attackers -->|"brute force"| n_targets
+  n_targets -->|"logs"| n_agent
+  n_agent -->|"writes"| n_es
+  n_rules -->|"reads"| n_es
+  n_kibana -->|"reads"| n_es
+  classDef process fill:#e8f1ff,stroke:#3567b5,color:#10233f
+  classDef job fill:#fff4dd,stroke:#b07a12,color:#3a2700
+  classDef client fill:#eefbea,stroke:#3b8a2e,color:#12300c
+  classDef store fill:#f3ecff,stroke:#6a46b0,color:#24133f
+  classDef external fill:#f4f4f4,stroke:#777,color:#222,stroke-dasharray: 4 3
+  class n_targets,n_agent,n_kibana process
+  class n_rules,n_ci job
+  class n_es store
+  class n_attackers external
+```
+
+Boxes are processes in this repo, slanted boxes are scheduled or CI jobs, double boxes are clients, cylinders are data stores, and dashed rounded boxes are outside services. Each outer box is a host boundary. Every part cites a file and line in this repo, checked at commit `8897e1d`.
+<!-- network-map:end -->
+
 This is not a tutorial collection. The lab hosts were genuinely exposed to the
 public internet and genuinely attacked; every number in these writeups comes from
 real captured data, not simulation.
