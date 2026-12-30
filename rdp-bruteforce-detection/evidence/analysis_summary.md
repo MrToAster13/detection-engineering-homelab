@@ -10,9 +10,9 @@ Generated with [`scripts/analyze_rdp_log.py`](../scripts/analyze_rdp_log.py).
 
 - **Total failed RDP logon attempts:** 4,558
 - **Unique attacking source IPs:** 176
-- **Attack window:** Jun 13 20:11 → Jun 15 17:34 (~44 hours)
+- **Attack window:** Jun 13 20:11 → Jun 15 17:34 (~45 hours)
 - **Targeted account:** `Administrator` (the only account sprayed)
-- **Successful unauthorized logins:** 0
+- **Successful logins:** not covered. The export holds only failed logons (event 4625).
 
 ## Top 10 attacking IPs
 

@@ -27,9 +27,11 @@ group by: user.name, source.ip
 fire when count >= 5
 ```
 
-A match means: **the same source IP failed to log in as `root` 5 or more times.**
-One alert is raised per `(user.name, source.ip)` group, so 82 attacking IPs
-produce on the order of 82 alerts — not 47,212. That grouping is the whole point:
+A match means: **the same source IP failed to log in as `root` 5 or more times
+inside the look-back window.** Alerts are grouped by `(user.name, source.ip)`. Of the
+82 attacking IPs in the capture, 70 tried `root` and 28 of those made 5 or more
+attempts inside a 6-minute window. That count comes from the log, not from alert
+history. The grouping is the whole point:
 it turns a flood of individual failures into one actionable signal per attacker.
 
 ## Schedule
