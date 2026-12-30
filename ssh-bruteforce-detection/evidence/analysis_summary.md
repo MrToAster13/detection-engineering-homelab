@@ -7,7 +7,7 @@ Generated from `auth_failed.txt` (real `/var/log/auth.log` data, Linux-Ubuntu24-
 - **Total failed password attempts:** 47,212
 - **Unique attacking source IPs:** 82
 - **Attack window:** Jun 28 00:00:06 → Jun 30 00:00:21 (~48 hours)
-- **Successful unauthorized logins:** 0 (lone `Accepted` event traced to administrator — see Triage)
+- **Successful logins:** 1 `Accepted` event, triaged as the administrator's. Its source IP is redacted, so this repo alone can't confirm that. See Triage in the [README](../README.md#triage-the-one-login-that-succeeded).
 
 ## Top 10 attacking IPs
 

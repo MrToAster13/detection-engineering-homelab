@@ -38,7 +38,7 @@ flowchart LR
   class n_attackers external
 ```
 
-Boxes are processes in this repo, slanted boxes are scheduled or CI jobs, double boxes are clients, cylinders are data stores, and dashed rounded boxes are outside services. Each outer box is a host boundary. Every part cites a file and line in this repo, checked at commit `8897e1d`.
+Boxes are lab processes, slanted boxes are scheduled or CI jobs, double boxes are clients, cylinders are data stores, and dashed rounded boxes are outside services. Each outer box is a host boundary. The map was drawn from the files in this repo at commit `8897e1d`.
 <!-- network-map:end -->
 
 This is not a tutorial collection. The lab hosts were genuinely exposed to the
@@ -84,7 +84,7 @@ raise alerts in Kibana Security.
 
 | Project | What it shows | Status |
 |---|---|---|
-| [**ssh-bruteforce-detection**](ssh-bruteforce-detection/) | Threshold rule for SSH brute-force against `root`; analysis of 47,212 failed attempts from 82 IPs; triage of the one successful login (benign admin). | ✅ Complete |
+| [**ssh-bruteforce-detection**](ssh-bruteforce-detection/) | Threshold rule for SSH brute-force against `root`; analysis of 47,212 failed attempts from 82 IPs; triage of the one successful login in the capture (judged benign admin; its source IP is redacted). | ✅ Complete |
 | [**rdp-bruteforce-detection**](rdp-bruteforce-detection/) | Threshold rule for RDP brute-force against `Administrator`; analysis of 4,558 failed attempts from 176 IPs; a real case-sensitivity gap found in the rule. | 🚧 Draft (data real, prose pending) |
 
 Each project folder is self-contained:

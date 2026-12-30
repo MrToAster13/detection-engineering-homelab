@@ -22,7 +22,9 @@ more importantly, the **triage decision** on the one login that *succeeded*.
 - Internet-facing Ubuntu host ingesting `auth.log` into Elastic via Elastic Agent (Fleet-managed).
 - Authored a **Threshold detection rule** that fires on ≥5 failed `root` SSH logins per source IP.
 - Attack: **47,212** failed attempts, **82** unique IPs, top single source ~29,900 attempts, `root` targeted 42,545 times.
-- **One** `Accepted password` event appeared. Triaged it → **benign administrator login**, not a compromise. **No unauthorized access occurred.**
+- **One** `Accepted password` event appeared. Triaged it → **benign administrator login**, not a compromise.
+  That call rests on a source IP I redacted, so the repo alone can't prove it. See
+  [what this triage doesn't show](#what-this-triage-doesnt-show).
 - Documented the detection's real limitation (single-account scope) and host-hardening remediation.
 
 ---
@@ -75,10 +77,12 @@ Plain-English breakdown: [`detection/rule-explained.md`](detection/rule-explaine
 
 **Why Threshold, grouped by source IP:** a single failed password is noise; what
 distinguishes a brute-force is *volume from one source*. Grouping by
-`user.name, source.ip` and firing at 5 means one alert per attacking IP instead
-of 47,000 alerts, which is the difference between a usable signal and alert
-fatigue. The top source alone (87.106.13.39, ~29,900 attempts) clears the
-threshold ~6,000× over.
+`user.name, source.ip` and firing at 5 means alerts grouped by attacking IP instead
+of 47,000 separate ones, which is the difference between a usable signal and alert
+fatigue. In this capture, 28 of the 82 IPs made 5 or more `root` attempts inside a
+6-minute window, the rule's look-back. The top source (87.106.13.39, ~29,900
+attempts in total) peaked at 101 in 6 minutes, about 20× the threshold. These counts
+come from the log. The repo doesn't include the alert history.
 
 ---
 
@@ -117,12 +121,23 @@ attacking IPs:
    administrator, not to any of the attacking infrastructure.
 
 **Disposition: true positive login, benign.** Administrator authenticating
-normally, unrelated to the brute-force. **No evidence of unauthorized access; no
-compromise.**
+normally, unrelated to the brute-force. **I found no evidence of unauthorized
+access in what I checked.**
 
 This is the core analyst skill the repo demonstrates: a successful login during
-an attack is *not* automatically a breach. The correlation between success source
-and attack source is what separates a real incident from a false alarm.
+an attack is *not* automatically a breach. Correlating the success source with the
+attack sources is the first step in telling a real incident from a false alarm.
+
+### What this triage doesn't show
+
+- **Steps 2 and 3 can't be repeated from this repo.** Both need the real source IP,
+  which is redacted, and the ISP lookup output isn't in the repo. Treat them as my
+  statement, not as evidence you can verify.
+- **Step 2 isn't proof by itself.** An attacker can guess a password from one IP and
+  log in from another. Ruling that out depends on step 3.
+- **The log is partial.** The repo has the `Failed password` lines and this one
+  `Accepted` line, not the full `auth.log`. It doesn't show what the session did
+  after login, or any login outside Jun 28 to Jun 30.
 
 ---
 
@@ -134,7 +149,9 @@ A detection writeup that doesn't state its own gaps isn't finished.
   also sprayed `admin`, `user`, `ubuntu`, and others — **this rule does not catch
   those.** It was scoped to the highest-value target (root) deliberately, but a
   production rule would either broaden the account set or alert on failed-attempt
-  volume per source IP regardless of username.
+  volume per source IP regardless of username. The match is also case-sensitive, as
+  [`rule-explained.md`](detection/rule-explained.md)
+  explains.
 - **Threshold tuning is lab-grade.** `≥5` is fine for a quiet lab host; a busy
   production box with legitimate failed logins would need tuning to avoid noise.
 - **No automated response.** Detection only — no fail2ban/SOAR action wired up.

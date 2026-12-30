@@ -14,9 +14,9 @@ as the SSH project.
 - Windows host shipping Security event logs into Elastic via Fleet-managed Elastic Agent.
 - Authored a **Threshold detection rule** that fires on ≥5 failed `Administrator`
   logons (event 4625) per source IP.
-- Attack: **4,558** failed attempts, **176** unique IPs, over ~44 hours
+- Attack: **4,558** failed attempts, **176** unique IPs, over ~45 hours
   (Jun 13 → Jun 15). Top source `185.118.79.30` (Latvia, 909 attempts).
-- **No** successful unauthorized logon occurred.
+- The export holds only failed logons, so it can't show whether any logon succeeded.
 - Documented a real rule gap: the account name appears in two casings and the
   case-sensitive match misses ~1,987 attempts (see below).
 
